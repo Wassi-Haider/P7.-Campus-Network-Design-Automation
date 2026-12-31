@@ -1,44 +1,19 @@
-# Campus Network Design and Automation
+# P7 Campus Network Design and Automation
 
-## Course
-CSC-332 - Computer Networks
-Fall 2026
-Beaconhouse National University
+Beaconhouse National University, CSC-332 Computer Networks, Fall 2026
 
-## Project
-P7 - Campus Network Design and Automation
+| Student | Roll number | Responsibility |
+|---|---|---|
+| Wassi Haider | F2024-0281 | Campus design, Cisco configuration, Python automation, checker and campus tests |
+| Asma Qavi | F2024-0018 | Campus acceptance, live measurements, captures, simulation walkthrough and report integration |
 
-## Group Members
+## Start here
 
-| Name | Roll Number |
-|------|-------------|
-| Wassi Haider | F2024-0281 |
-| Asma Qavi | F2024-0018 |
+Open [campus.pkt](code/campus/campus.pkt) in Cisco Packet Tracer for the main campus demo. It contains the two buildings, five VLANs, campus services, Wi-Fi, student access policy and simulated ISP. The Python programs calculate subnet sizes, generate device commands and check saved configurations.
 
-## Objective
+- [Run instructions](code/README.md) cover all three Packet Tracer files, the Python commands and expected results.
+- [Campus test log](report/Campus_Test_Log.csv) links the results to screenshots and lists checks still to document.
+- [Editable campus report](report/P7_Campus_Report.docx) contains the simulated campus sections for the group report.
+- [Handover](HANDOVER.md) gives the acceptance procedure and the remaining live-lab work.
 
-The objective of this project is to design a campus
-network using Cisco Packet Tracer and automate network
-configuration using Python.
-
-## Tools
-
-- Cisco Packet Tracer
-- Python
-- VS Code
-- Git and GitHub
-- Wireshark
-
-## Project Structure
-
-- code/campus - Packet Tracer topology
-- code/automation - Python automation scripts
-- code/generated - Generated network configurations
-- code/probe - Live network measurement system
-- screenshots - Testing evidence
-- report - Project documentation
-- tests - Test files and results
-
-## Project Status
-
-Under development.
+The campus simulation uses 172.16.0.0/20. The live reachability and latency experiment is a separate part of the project under code/probe/. Packet Tracer ping times are not live measurements.

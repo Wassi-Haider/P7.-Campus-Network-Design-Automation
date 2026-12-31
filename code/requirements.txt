@@ -1,0 +1,2 @@
+# The campus scripts use only the Python standard library.
+# Add live-lab dependencies if the probe needs them.

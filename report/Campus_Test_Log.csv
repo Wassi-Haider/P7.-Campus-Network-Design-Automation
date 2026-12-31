@@ -1,0 +1,27 @@
+﻿Topology,Check,Status,Observed result or action,Evidence path
+Original,Python planner,Pass,4 checks passed,screenshots/VLSM_Testing.png
+Original,Generator,Pass,4 checks passed,screenshots/python-config-gen(2).png
+Original,Original configuration exports,Pass,7/7 passed,screenshots/Checker_Output.png
+Original,Intentional errors in memory,Pass,7/7 detected,screenshots/Checker_Error_Detection.png
+Original,Staff web access,Pass,Campus page displayed,screenshots/HTTP.png
+Original,Staff to Student mail,Pass,Message received,screenshots/Email.png
+Original,Wireless web access,Pass,Campus page displayed,screenshots/Wifi-HTTP.png
+Original,Wireless connectivity,Pass,"Gateway, campus server and Staff replied",screenshots/Wifi_Ping.png
+Generated,Core-A allows VLAN 10 and 20,Pass,Both trunks forwarding,screenshots/Generated_Core_A.png
+Generated,"Core-B allows VLAN 30, 40 and 50",Pass,Both trunks forwarding,screenshots/Generated_Core_B.png
+Generated,R1 routing,Pass,FULL; remote networks learned,screenshots/Generated_R1.png
+Generated,R2 routing,Pass,FULL; OSPF default via 172.16.3.225,screenshots/Generated_R2_Routes.png
+Generated,First Staff pings to Lab and external,Initial run,3/4 and 2/4. Repeated below.,screenshots/Generated_Staff_Pings.png
+Generated,Staff to Lab and external retests,Pass,4/4 each,screenshots/Staff_Retest.png
+Generated,Lab to external,Pass,4/4. The other ping used an incorrect address and is excluded.,screenshots/Generated_LAB_Pings.png
+Generated,Lab to Staff at 172.16.3.130,Pass,4/4 corrected retest,screenshots/Lab_to_Staff_Retest.png
+Generated,Student to Staff and external,Pass,0/4 blocked as required and 4/4 allowed,screenshots/Generated_Students_Ping.png
+Generated,NAT and ACL counters,Pass,Lab address translated. Four Staff denies.,screenshots/Generated_NAT_Verification.png
+Original,Staff-PC named services,Evidence pending,"Log both DNS lookups, load www.campus.test and send and receive mail through mail.campus.test. Keep evidence of each step.",
+Original,Student-PC named services,Evidence pending,"Log both DNS lookups, load www.campus.test and send and receive mail through mail.campus.test. Keep evidence of each step.",
+Original,Lab-PC named services,Evidence pending,"Log both DNS lookups, load www.campus.test and send and receive mail through mail.campus.test. Keep evidence of each step.",
+Original,Server-Test-PC named services,Evidence pending,"Log both DNS lookups, load www.campus.test and send and receive mail through mail.campus.test. Keep evidence of each step.",
+Original,WiFi-Laptop named services,Evidence pending,"Log both DNS lookups, load www.campus.test and send and receive mail through mail.campus.test. Keep evidence of each step.",
+Original,Student DHCP after ACL,Evidence pending,Record renewal and address details.,
+Original,Building B external HTTP,Evidence pending,Open http://198.51.100.2 from Lab-PC and save the result.,
+Original,Campus route trace,Evidence pending,Record tracert from Lab-PC to the current Staff-PC address for the network setup section.,

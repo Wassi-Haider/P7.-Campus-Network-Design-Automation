@@ -1,0 +1,113 @@
+Run in a separate copy of the campus inputs and exports. Python 3.14.4
+
+py code/automation/planner.py
+
+VLSM SUBNET PLAN
+------------------------------------------------------------
+Department: Students
+Network: 172.16.0.0 / 23
+Subnet Mask: 255.255.254.0
+First IP: 172.16.0.1
+Last IP: 172.16.1.254
+Gateway: 172.16.0.1
+Broadcast: 172.16.1.255
+------------------------------------------------------------
+Department: WiFi
+Network: 172.16.2.0 / 24
+Subnet Mask: 255.255.255.0
+First IP: 172.16.2.1
+Last IP: 172.16.2.254
+Gateway: 172.16.2.1
+Broadcast: 172.16.2.255
+------------------------------------------------------------
+Department: Labs
+Network: 172.16.3.0 / 25
+Subnet Mask: 255.255.255.128
+First IP: 172.16.3.1
+Last IP: 172.16.3.126
+Gateway: 172.16.3.1
+Broadcast: 172.16.3.127
+------------------------------------------------------------
+Department: Staff
+Network: 172.16.3.128 / 26
+Subnet Mask: 255.255.255.192
+First IP: 172.16.3.129
+Last IP: 172.16.3.190
+Gateway: 172.16.3.129
+Broadcast: 172.16.3.191
+------------------------------------------------------------
+Department: Servers
+Network: 172.16.3.192 / 27
+Subnet Mask: 255.255.255.224
+First IP: 172.16.3.193
+Last IP: 172.16.3.222
+Gateway: 172.16.3.193
+Broadcast: 172.16.3.223
+------------------------------------------------------------
+Department: Transit
+Network: 172.16.3.224 / 30
+Subnet Mask: 255.255.255.252
+First IP: 172.16.3.225
+Last IP: 172.16.3.226
+Gateway: 
+Broadcast: 172.16.3.227
+------------------------------------------------------------
+plan.csv generated successfully!
+
+py tests/test_planner.py
+VLSM Testing
+---------------------------
+Test 1: 62 hosts - PASS
+Test 2: 63 hosts - PASS
+Test 3: Insufficient space - PASS
+Test 4: No overlapping networks - PASS
+
+py code/automation/generator.py
+Created R1.txt
+Created R2.txt
+Created ISP.txt
+Created Core-A.txt
+Created Core-B.txt
+Created Access-A.txt
+Created Access-B.txt
+Created service_settings.txt
+
+py tests/test_generator.py
+PASS - Seven device files and service settings match the sample checks
+PASS - Refused to use an old plan after input.csv changed
+PASS - Staff 51 to 130 updated DHCP, OSPF, ACLs, transit and DNS
+PASS - Access-B followed the changed port in the inventory
+
+py code/automation/checker.py
+PASS R1
+PASS R2
+PASS ISP
+PASS Core-A
+PASS Core-B
+PASS Access-A
+PASS Access-B
+
+7/7 devices passed the configuration checks.
+
+py tests/test_checker.py
+PASS - All seven original exports passed
+The following errors are intentional. Only in-memory copies are changed.
+
+PASS - Detected Wrong DHCP gateway
+  R1 | ip dhcp pool STAFF | expected default-router 172.16.3.129 | actual default-router 172.16.3.150
+PASS - Detected Missing VLAN tag
+  R2 | interface G0/0.40 | expected encapsulation dot1Q 40 | actual missing
+PASS - Detected Wrong subnet mask
+  R2 | interface G0/0.40 | expected ip address 172.16.3.193 255.255.255.224 | actual ip address 172.16.3.193 255.255.255.0
+PASS - Detected Missing trunk VLAN
+  Core-B | interface G0/1 | expected switchport trunk allowed vlan 30,40,50 | actual switchport trunk allowed vlan 30,50
+PASS - Detected Incorrect access VLAN
+  Access-A | interface Fa0/1 | expected switchport access vlan 10 | actual switchport access vlan 20
+PASS - Detected Missing ACL attachment
+  R1 | interface G0/0.20 | expected ip access-group STUDENT_FILTER in | actual missing
+PASS - Detected Missing interface section
+  ISP | interface G0/1 | missing section
+
+7/7 intentional errors detected.
+
+The regenerated plan and all eight generated text files matched the project files.
