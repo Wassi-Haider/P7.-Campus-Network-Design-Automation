@@ -1,0 +1,26 @@
+Campus-Server
+Static IP 172.16.3.194    Mask 255.255.255.224
+Gateway 172.16.3.193    DNS 172.16.3.194
+Enable HTTP, DNS, SMTP and POP3. Keep the campus index.html page.
+A record www.campus.test -> 172.16.3.194
+A record mail.campus.test -> 172.16.3.194
+Mail domain campus.test
+Create accounts for wassi, asma
+Use mail.campus.test for incoming and outgoing mail.
+Set lab passwords in Packet Tracer. Keep them out of Git.
+
+External-Server
+Static IP 198.51.100.2    Mask 255.255.255.0
+Gateway 198.51.100.1    Enable HTTP and keep the external index.html page.
+
+Campus-AP
+SSID BNU-Campus    WPA2-PSK / AES
+Set the same lab key on the AP and WiFi-Laptop.
+
+Clients
+Use DHCP for the following clients. Expected DNS 172.16.3.194.
+Staff-PC    VLAN 10
+Student-PC    VLAN 20
+Lab-PC    VLAN 30
+WiFi-Laptop via Campus-AP    VLAN 50
+Server-Test-PC    VLAN 40

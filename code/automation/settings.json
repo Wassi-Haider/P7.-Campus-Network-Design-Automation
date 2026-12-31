@@ -1,0 +1,15 @@
+{
+    "wan": "192.0.2.0/30",
+    "external": "198.51.100.0/24",
+    "router_ids": {"R1": "1.1.1.1", "R2": "2.2.2.2"},
+    "domain": "campus.test",
+    "mail_users": ["wassi", "asma"],
+    "ssid": "BNU-Campus",
+    "services": [
+        ["udp", 53],
+        ["tcp", 53],
+        ["tcp", 80],
+        ["tcp", 25],
+        ["tcp", 110]
+    ]
+}

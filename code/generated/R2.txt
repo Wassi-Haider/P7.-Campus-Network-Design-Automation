@@ -1,0 +1,51 @@
+enable
+configure terminal
+hostname R2
+interface G0/0
+no shutdown
+exit
+interface G0/0.30
+encapsulation dot1Q 30
+ip address 172.16.3.1 255.255.255.128
+exit
+ip dhcp excluded-address 172.16.3.1
+ip dhcp pool LABS
+network 172.16.3.0 255.255.255.128
+default-router 172.16.3.1
+dns-server 172.16.3.194
+exit
+interface G0/0.40
+encapsulation dot1Q 40
+ip address 172.16.3.193 255.255.255.224
+exit
+ip dhcp excluded-address 172.16.3.193 172.16.3.194
+ip dhcp pool SERVERS
+network 172.16.3.192 255.255.255.224
+default-router 172.16.3.193
+dns-server 172.16.3.194
+exit
+interface G0/0.50
+encapsulation dot1Q 50
+ip address 172.16.2.1 255.255.255.0
+exit
+ip dhcp excluded-address 172.16.2.1
+ip dhcp pool WIFI
+network 172.16.2.0 255.255.255.0
+default-router 172.16.2.1
+dns-server 172.16.3.194
+exit
+interface G0/1
+ip address 172.16.3.226 255.255.255.252
+no shutdown
+exit
+router ospf 1
+router-id 2.2.2.2
+passive-interface default
+no passive-interface G0/1
+network 172.16.3.0 0.0.0.127 area 0
+network 172.16.3.192 0.0.0.31 area 0
+network 172.16.2.0 0.0.0.255 area 0
+network 172.16.3.224 0.0.0.3 area 0
+exit
+end
+write memory
