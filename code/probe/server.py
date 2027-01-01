@@ -1,12 +1,41 @@
 import socket
 import argparse
+import time
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from protocol import read_message, parse_message, encode_pong, encode_error
 
 
-# Communicate with one client
-def handle_client(client, address, timeout):
+requests = {}
+lock = threading.Lock()
+LIMIT = 20
 
+
+# Check rate limit
+def allowed(ip):
+    with lock:
+        now = time.monotonic()
+
+        if ip not in requests:
+            requests[ip] = []
+
+        recent = []
+
+        for request_time in requests[ip]:
+            if now - request_time < 1:
+                recent.append(request_time)
+
+        requests[ip] = recent
+
+        if len(requests[ip]) >= LIMIT:
+            return False
+
+        requests[ip].append(now)
+        return True
+
+
+# Handle one client
+def handle_client(client, address, timeout):
     print("Client connected:", address)
 
     client.settimeout(timeout)
@@ -14,19 +43,18 @@ def handle_client(client, address, timeout):
 
     try:
         while True:
-
-            # Receive message from client
             data = read_message(stream)
-
-            # Separate message and ID
             message, number = parse_message(data)
 
-            # Check if message is PING
             if message == "PING":
+
+                if not allowed(address[0]):
+                    client.sendall(encode_error(3))
+                    print("Rate limit exceeded:", address[0])
+                    break
 
                 print("Received PING:", number)
 
-                # Create and send reply
                 reply = encode_pong(number)
                 client.sendall(reply)
 
@@ -37,11 +65,13 @@ def handle_client(client, address, timeout):
                 break
 
     except ValueError as error:
-
-        if str(error) == "ERR 02":
-            client.sendall(encode_error(2))
-        else:
-            client.sendall(encode_error(1))
+        try:
+            if str(error) == "ERR 02":
+                client.sendall(encode_error(2))
+            else:
+                client.sendall(encode_error(1))
+        except OSError:
+            pass
 
         print("Invalid message")
 
@@ -58,11 +88,11 @@ def handle_client(client, address, timeout):
 
 # Start server
 def start_server(ip, port, timeout, workers):
-
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
     server.bind((ip, port))
     server.listen(workers)
+    server.settimeout(1)
 
     print("Server started on", ip, port)
     print("Waiting for clients...")
@@ -71,15 +101,15 @@ def start_server(ip, port, timeout, workers):
 
     try:
         while True:
+            try:
+                client, address = server.accept()
+            except socket.timeout:
+                continue
 
-            # Accept a new client
-            client, address = server.accept()
-
-            # Handle multiple clients
             pool.submit(handle_client, client, address, timeout)
 
     except KeyboardInterrupt:
-        print("Server stopped")
+        print("\nServer stopped")
 
     finally:
         server.close()
@@ -88,7 +118,6 @@ def start_server(ip, port, timeout, workers):
 
 # Main program
 if __name__ == "__main__":
-
     parser = argparse.ArgumentParser()
 
     parser.add_argument("--host", default="127.0.0.1")

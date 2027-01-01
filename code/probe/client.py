@@ -1,70 +1,122 @@
 import socket
 import time
 import argparse
+import csv
+import os
+
 from protocol import encode_ping, read_message, parse_message
 
 
-# Connect to server
-def start_client(ip, port, count, timeout):
+def start_client(ip, port, count, timeout, condition, run, filename):
 
     client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     client.settimeout(timeout)
 
-    try:
-        client.connect((ip, port))
-        print("Connected to server")
+    # Create experiments folder
+    os.makedirs("experiments", exist_ok=True)
 
-        stream = client.makefile("rb")
+    path = os.path.join("experiments", filename)
 
-        # Send requests one by one
-        for number in range(1, count + 1):
+    # Create CSV file
+    with open(path, "x", newline="") as file:
 
-            message = encode_ping(number)
+        writer = csv.writer(file)
 
-            # Start timer
+        writer.writerow([
+            "Condition", "Run", "ID", "Success",
+            "RTT_ms", "Connection_ms", "Error"
+        ])
+
+        connection_time = ""
+        number = 0
+        stream = None
+
+        try:
+            # Measure connection time
             start = time.perf_counter()
 
-            client.sendall(message)
-
-            # Receive reply
-            data = read_message(stream)
+            client.connect((ip, port))
 
             end = time.perf_counter()
 
-            command, reply_id = parse_message(data)
+            connection_time = round((end - start) * 1000, 3)
 
-            # Check server response
-            if command == "PONG" and reply_id == number:
+            print("Connected to server")
+            print("Connection time:", connection_time, "ms")
 
-                rtt = (end - start) * 1000
+            stream = client.makefile("rb")
 
-                print("PING", number,
-                      "Received PONG",
-                      "RTT:", round(rtt, 3), "ms")
+            for number in range(1, count + 1):
 
-            else:
-                print("Invalid response:", command, reply_id)
-                break
+                message = encode_ping(number)
 
-            time.sleep(1)
+                # Measure RTT
+                start = time.perf_counter()
 
-        stream.close()
+                client.sendall(message)
 
-    except socket.timeout:
-        print("Connection timed out")
+                data = read_message(stream)
 
-    except ConnectionError:
-        print("Connection failed or closed")
+                end = time.perf_counter()
 
-    except ValueError:
-        print("Invalid message received")
+                command, reply_id = parse_message(data)
 
-    except OSError as error:
-        print("Network error:", error)
+                if command == "PONG" and reply_id == number:
 
-    finally:
-        client.close()
-        print("Client closed")
+                    rtt = round((end - start) * 1000, 3)
+
+                    print("PING", number, "RTT:", rtt, "ms")
+
+                    # Save successful result
+                    writer.writerow([
+                        condition, run, number, "Yes",
+                        rtt, connection_time, ""
+                    ])
+
+                else:
+                    if command == "ERR":
+                        error = "ERR " + str(reply_id).zfill(2)
+                    else:
+                        error = "Wrong response"
+
+                    print(error)
+
+                    writer.writerow([
+                        condition, run, number, "No",
+                        "", connection_time, error
+                    ])
+
+                    break
+
+                if number < count:
+                    time.sleep(0.2)
+
+        except socket.timeout:
+
+            print("Timeout")
+
+            writer.writerow([
+                condition, run, number, "No",
+                "", connection_time, "Timeout"
+            ])
+
+        except (OSError, ValueError) as error:
+
+            print("Error:", error)
+
+            writer.writerow([
+                condition, run, number, "No",
+                "", connection_time, str(error)
+            ])
+
+        finally:
+            if stream is not None:
+                stream.close()
+
+            client.close()
+
+            print("Client closed")
+            print("Results saved in", path)
 
 
 # Main program
@@ -76,7 +128,15 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=5000)
     parser.add_argument("--count", type=int, default=5)
     parser.add_argument("--timeout", type=float, default=10)
+    parser.add_argument("--condition", default="baseline")
+    parser.add_argument("--run", type=int, default=1)
+    parser.add_argument("--file", default="test.csv")
 
     args = parser.parse_args()
 
-    start_client(args.host, args.port, args.count, args.timeout)
+    start_client(
+        args.host, args.port, args.count,
+        args.timeout, args.condition,
+        args.run, args.file
+    )
+    
