@@ -1,0 +1,5 @@
+condition,replies,timeouts,mean_ms,p95_ms,estimated_replies_per_client_second
+baseline,600,0,4.839,10.833,4.929
+loss5,600,0,11.808,11.987,4.766
+loss10,600,0,29.714,214.644,4.325
+delay50,600,0,55.866,62.212,3.931
