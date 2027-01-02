@@ -18,12 +18,32 @@ The last verified checker commit before adding these documents was 3b7b48c8b7f52
 
 ## Acceptance record
 
-- Handover commit received from Wassi (fill after push) —
-- Verified by and date —
+- Handover commit received from Wassi — 2f9dc7f08723622e687dada0f3f77b3bb892c87e
+- Verified by and date — Asma Qavi, 1 January 2027
 - Packet Tracer version on Wassi's PC — 9.0.1
 - Python version on Wassi's PC — 3.14.4
-- Checks passed out of five —
-- Evidence filenames, differences and next action —
+- Python version on Asma's PC — 3.15.2
+- Checks passed out of five — 5/5
+
+
+### Verification Results
+
+| Test | Result |
+|------|--------|
+| VLSM Planner | 4/4 Passed |
+| Configuration Generator | 4/4 Passed |
+| Configuration Checker | 7/7 Passed |
+| Intentional Error Detection | 7/7 Passed |
+| DHCP Assignment | Passed |
+| DNS and Web Access | Passed |
+| Student-to-Staff Restriction | Passed |
+| ACL Counter Verification | Passed |
+| External Web Access | Passed |
+
+- Differences — No differences found in regenerated files.
+- Issues encountered — None during acceptance testing.
+- Evidence — Screenshot filenames to be added.
+- Next action — Implement TCP client-server measurement tool.
 
 ## Items to confirm together
 
