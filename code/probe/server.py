@@ -8,11 +8,11 @@ from protocol import read_message, parse_message, encode_pong, encode_error
 
 requests = {}
 lock = threading.Lock()
-LIMIT = 20
+
 
 
 # Check rate limit
-def allowed(ip):
+def allowed(ip, limit):
     with lock:
         now = time.monotonic()
 
@@ -27,7 +27,7 @@ def allowed(ip):
 
         requests[ip] = recent
 
-        if len(requests[ip]) >= LIMIT:
+        if len(requests[ip]) >= limit:
             return False
 
         requests[ip].append(now)
@@ -35,7 +35,7 @@ def allowed(ip):
 
 
 # Handle one client
-def handle_client(client, address, timeout):
+def handle_client(client, address, timeout, limit):
     print("Client connected:", address)
 
     client.settimeout(timeout)
@@ -48,17 +48,17 @@ def handle_client(client, address, timeout):
 
             if message == "PING":
 
-                if not allowed(address[0]):
+                if not allowed(address[0], limit):
                     client.sendall(encode_error(3))
                     print("Rate limit exceeded:", address[0])
                     break
 
-                print("Received PING:", number)
+                print(address, "Received PING:", number)
 
                 reply = encode_pong(number)
                 client.sendall(reply)
 
-                print("Sent PONG:", number)
+                print(address, "Sent PONG:", number)
 
             else:
                 client.sendall(encode_error(1))
@@ -87,7 +87,7 @@ def handle_client(client, address, timeout):
 
 
 # Start server
-def start_server(ip, port, timeout, workers):
+def start_server(ip, port, timeout, workers, limit):
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
     server.bind((ip, port))
@@ -97,16 +97,22 @@ def start_server(ip, port, timeout, workers):
     print("Server started on", ip, port)
     print("Waiting for clients...")
 
+    # Reserve a worker before accepting another connection.
+    slots = threading.BoundedSemaphore(workers)
     pool = ThreadPoolExecutor(max_workers=workers)
 
     try:
         while True:
+            if not slots.acquire(timeout=1):
+                continue
             try:
                 client, address = server.accept()
             except socket.timeout:
+                slots.release()
                 continue
 
-            pool.submit(handle_client, client, address, timeout)
+            job = pool.submit(handle_client, client, address, timeout, limit)
+            job.add_done_callback(lambda finished: slots.release())
 
     except KeyboardInterrupt:
         print("\nServer stopped")
@@ -125,6 +131,10 @@ if __name__ == "__main__":
     parser.add_argument("--timeout", type=float, default=10)
     parser.add_argument("--workers", type=int, default=5)
 
+    parser.add_argument("--limit", type=int, default=20,
+                        help="Maximum requests per IP in one second")
     args = parser.parse_args()
+    if args.limit < 1 or args.workers < 1 or args.timeout <= 0:
+        parser.error("Limit, workers and timeout must be positive")
 
-    start_server(args.host, args.port, args.timeout, args.workers)
+    start_server(args.host, args.port, args.timeout, args.workers, args.limit)

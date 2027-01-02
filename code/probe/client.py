@@ -24,7 +24,7 @@ def start_client(ip, port, count, timeout, condition, run, filename):
 
         writer.writerow([
             "Condition", "Run", "ID", "Success",
-            "RTT_ms", "Connection_ms", "Error"
+            "RTT_ms", "Connection_ms", "Error", "Elapsed_ms"
         ])
 
         connection_time = ""
@@ -33,13 +33,13 @@ def start_client(ip, port, count, timeout, condition, run, filename):
 
         try:
             # Measure connection time
-            start = time.perf_counter()
+            run_start = time.perf_counter()
 
             client.connect((ip, port))
 
             end = time.perf_counter()
 
-            connection_time = round((end - start) * 1000, 3)
+            connection_time = round((end - run_start) * 1000, 3)
 
             print("Connected to server")
             print("Connection time:", connection_time, "ms")
@@ -70,7 +70,7 @@ def start_client(ip, port, count, timeout, condition, run, filename):
                     # Save successful result
                     writer.writerow([
                         condition, run, number, "Yes",
-                        rtt, connection_time, ""
+                        rtt, connection_time, "", round((end - run_start) * 1000, 3)
                     ])
 
                 else:
@@ -83,7 +83,8 @@ def start_client(ip, port, count, timeout, condition, run, filename):
 
                     writer.writerow([
                         condition, run, number, "No",
-                        "", connection_time, error
+                        "", connection_time, error,
+                    round((time.perf_counter() - run_start) * 1000, 3)
                     ])
 
                     break
@@ -97,7 +98,8 @@ def start_client(ip, port, count, timeout, condition, run, filename):
 
             writer.writerow([
                 condition, run, number, "No",
-                "", connection_time, "Timeout"
+                "", connection_time, "Timeout",
+                    round((time.perf_counter() - run_start) * 1000, 3)
             ])
 
         except (OSError, ValueError) as error:
@@ -106,7 +108,8 @@ def start_client(ip, port, count, timeout, condition, run, filename):
 
             writer.writerow([
                 condition, run, number, "No",
-                "", connection_time, str(error)
+                "", connection_time, str(error),
+                    round((time.perf_counter() - run_start) * 1000, 3)
             ])
 
         finally:
